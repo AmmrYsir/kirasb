@@ -85,7 +85,11 @@
   function load() {
     var saved = {};
     try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { saved = {}; }
-    Object.assign(state, saved);
+    if (saved && typeof saved === 'object') {
+      ['lang', 'initial', 'monthly', 'rate', 'years', 'reinvest'].forEach(function (k) {
+        if (Object.prototype.hasOwnProperty.call(saved, k)) state[k] = saved[k];
+      });
+    }
     var hash = location.hash.charAt(0) === '#' ? location.hash.slice(1) : '';
     var p = new URLSearchParams(hash || location.search);
     if (p.get('lang')) state.lang = p.get('lang');
